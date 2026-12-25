@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d39">
+  <title>Поймай снежинку</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 3v34M5.3 11.5l29.4 17M5.3 28.5l29.4-17M15 7l5 5 5-5M15 33l5-5 5 5M6 17l7-2-2-7M29 32l-2-7 7-2M6 23l7 2-2 7M29 8l-2 7 7 2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Снежная лаборатория</span>
+      </div>
+      <button class="help-button" id="helpButton" type="button"><span class="help-icon" aria-hidden="true">?</span> Как играть</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="pageTitle">
+      <div>
+        <h1 id="pageTitle">Поймай снежинку</h1>
+        <p>Роняй снежинки, соединяй одинаковые и собери самую большую.</p>
+      </div>
+      <div class="intro-flake" aria-hidden="true" id="introFlake"></div>
+    </section>
+
+    <div class="game-layout">
+      <section class="game-panel" aria-label="Игра">
+        <div class="panel-bar">
+          <div class="panel-title"><span class="status-dot" id="statusDot"></span><h2>Игровое поле</h2></div>
+          <span class="status-text" id="statusText" role="status">Готово к игре</span>
+        </div>
+        <div class="arena" id="arena">
+          <svg class="landscape" viewBox="0 0 800 440" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="farIce" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#406f99" stop-opacity=".53"/><stop offset="1" stop-color="#233e68" stop-opacity=".15"/></linearGradient>
+              <linearGradient id="nearIce" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#46789d" stop-opacity=".62"/><stop offset="1" stop-color="#1a385c" stop-opacity=".55"/></linearGradient>
+            </defs>
+            <path d="M0 289 58 224 90 255 149 176 215 259 263 214 328 277 390 218 459 272 521 190 575 248 630 203 707 273 758 219 800 246V440H0Z" fill="url(#farIce)"/>
+            <path d="m0 289 58-65 32 31 59-79 66 83 48-45 65 63 62-59 69 54 62-82 54 58 55-45 77 70 51-54 42 27" fill="none" stroke="#80b6d6" stroke-opacity=".32" stroke-width="1.5"/>
+            <path d="m90 255 59-79-14 62 34-28 46 49m306-69-16 58 26-28 44 28m55-45-18 50 38-23 57 43" fill="none" stroke="#80b6d6" stroke-opacity=".2"/>
+            <path d="M0 330 75 277 122 313 190 266 253 330 310 295 373 343 452 290 516 327 592 271 660 325 717 286 800 321V440H0Z" fill="url(#nearIce)"/>
+            <path d="m0 330 75-53 47 36 68-47 63 64 57-35 63 48 79-53 64 37 76-56 68 54 57-39 83 35" fill="none" stroke="#83bed8" stroke-opacity=".32" stroke-width="1.5"/>
+          </svg>
+          <canvas id="gameCanvas" tabindex="0" aria-label="Игровое поле. Стрелки перемещают снежинку, пробел сбрасывает её."></canvas>
+          <div class="arena-overlay" id="readyOverlay">
+            <div class="start-card">
+              <div class="start-art" id="startArt" aria-hidden="true"></div>
+              <h3 id="overlayTitle">Начнём снегопад?</h3>
+              <p id="overlayText">Выбери место и сбрось первую снежинку.</p>
+              <button class="primary-button" id="startButton" type="button"><span aria-hidden="true">▶</span> Начать игру</button>
+            </div>
+          </div>
+        </div>
+        <div class="game-footer">
+          <div class="control-hint"><span class="mouse-icon" aria-hidden="true"></span><span>Двигай курсор и нажми, чтобы сбросить</span></div>
+          <button class="restart-button" id="restartButton" type="button" disabled><span aria-hidden="true">↻</span> Заново</button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Статистика и уровни">
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Очки</span><strong id="score">0</strong></div>
+          <div class="stat"><span class="stat-label">Слияния</span><strong id="merges">0</strong></div>
+        </div>
+        <div class="next-piece">
+          <div class="next-icon" id="nextIcon" aria-hidden="true"></div>
+          <div><span class="stat-label">Следующая</span><strong id="nextLabel">Уровень 1</strong></div>
+        </div>
+        <div class="collection">
+          <div class="collection-heading"><h2>Коллекция</h2><span id="progressLabel">0 из 5</span></div>
+          <p>Объединяй снежинки и заполни поле до потолка.</p>
+          <ol class="levels" id="levels"></ol>
+        </div>
+      </aside>
+    </div>
+    <p class="page-note">Без таймера · Играй мышью, касанием или клавиатурой</p>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-content">
+      <button class="close-button" id="closeHelp" type="button" aria-label="Закрыть">×</button>
+      <h2 id="helpTitle">Как играть</h2>
+      <ol class="rules-list">
+        <li>Выбери горизонтальную позицию мышью, пальцем или стрелками.</li>
+        <li>Нажми на поле или пробел, чтобы сбросить снежинку.</li>
+        <li>Одинаковые снежинки сливаются в следующий уровень. Разные могут скатиться и толкнуть соседние.</li>
+        <li>Заполни поле до потолка. Тогда все снежинки сольются в одну огромную.</li>
+      </ol>
+      <button class="primary-button" id="helpDone" type="button">Понятно</button>
+    </div>
+  </dialog>
+
+  <div class="finale" id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finalTitle">
+    <canvas class="weather-canvas" id="weatherCanvas" aria-hidden="true"></canvas>
+    <div class="flying-flake" id="flyingFlake" aria-hidden="true"></div>
+    <div class="final-message">
+      <span class="final-kicker">Снежное слияние</span>
+      <h2 id="finalTitle">Ты в топе!</h2>
+      <p>Дед Мороз одобряет. Вот твой снежок!</p>
+      <button class="primary-button" id="playAgain" type="button">Играть ещё</button>
+    </div>
+  </div>
+</body>
+</html>
